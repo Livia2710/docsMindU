@@ -2515,6 +2515,37 @@
               }
             },
             {
+              "name": "GET /v1/admin/profissionais/{id}/banner",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/admin/profissionais/{{id}}/banner",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "profissionais",
+                    "{{id}}",
+                    "banner"
+                  ]
+                },
+                "description": "Visualizar banner do profissional para análise administrativa, inclusive antes da aprovação\nAutorização: Admin.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
               "name": "GET /v1/admin/profissionais/pendentes",
               "request": {
                 "method": "GET",
@@ -3695,6 +3726,53 @@
               }
             },
             {
+              "name": "PATCH /v1/empresas/me/imagens",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/empresas/me/imagens",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "empresas",
+                    "me",
+                    "imagens"
+                  ]
+                },
+                "description": "Enviar foto e/ou banner da empresa autenticada; multipart PNG ou JPEG até 5 MB cada\nAutorização: Empresa.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "foto",
+                      "value": "(arquivo opcional)",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "fotoBanner",
+                      "value": "(arquivo opcional)",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                }
+              }
+            },
+            {
               "name": "POST /v1/empresas/me/matriculas",
               "request": {
                 "method": "POST",
@@ -3893,6 +3971,66 @@
                   ]
                 },
                 "description": "Consultar empresa por ID; a API valida a titularidade\nAutorização: Empresa/Admin.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET /v1/empresas/{id}/foto",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/empresas/{{id}}/foto",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "empresas",
+                    "{{id}}",
+                    "foto"
+                  ]
+                },
+                "description": "Baixar a foto da própria empresa (somente titular ou admin)\nAutorização: Empresa/Admin.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET /v1/empresas/{id}/banner",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/empresas/{{id}}/banner",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "empresas",
+                    "{{id}}",
+                    "banner"
+                  ]
+                },
+                "description": "Baixar o banner da própria empresa (somente titular ou admin)\nAutorização: Empresa/Admin.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
