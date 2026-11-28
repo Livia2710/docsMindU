@@ -1,11 +1,12 @@
 # Inventário de rotas MindU
 
-Fonte: controllers Spring. 70 mappings.
+Fonte: controllers Spring. 74 mappings.
 
 ## Disponíveis, ainda não integradas no app
 
 - `GET /v1/admin/profissionais/{id}/carteirinha`
 - `GET /v1/admin/profissionais/{id}/foto`
+- `GET /v1/admin/profissionais/{id}/banner`
 - `GET /v1/admin/solicitacoes-exclusao`
 - `PATCH /v1/admin/empresas/{id}/reativacao`
 - `PATCH /v1/admin/profissionais/{id}/reativacao`
@@ -21,19 +22,23 @@ Fonte: controllers Spring. 70 mappings.
 - `POST /v1/conta/solicitacao-exclusao`
 - `GET /v1/empresas/{id}`
 - `PATCH /v1/empresas/me`
+- `PATCH /v1/empresas/me/imagens`
+- `GET /v1/empresas/{id}/foto`
+- `GET /v1/empresas/{id}/banner`
 - `PATCH /v1/empresas/{id}`
 - `GET /v1/empresas/{id}/matriculas`
 - `GET /v1/profissionais/conta/perfil`
 - `POST /v1/profissionais/{id}/horarios-disponiveis`
 - `PATCH /v1/profissionais/{id}/carteirinha`
 
-Fotos de Cliente, Empresa e Admin ficam localmente em filesDir, por id de usuário; não há rota de foto. Profissional usa API.
+Profissionais e empresas têm rotas de foto e banner na API. O app ainda pode manter cópias locais em filesDir.
 
 | Método | Rota | Autorização | Request | Response | Erros possíveis | docs | Postman | Android |
 |---|---|---|---|---|---|---|---|---|
 | GET | `/v1/admin/profissionais` | Admin | Sem corpo; consulte query/rota; Listar profissionais; filtros opcionais status e ativo. Paginação opcional com page (inicia em 0) e size (1–100); sem esses parâmetros, retorna a lista completa. Quando paginado, leia X-Total-Count, X-Page, X-Page-Size e X-Total-Pages no JavaScript; estão expostos via CORS. | [{"id":"<uuid>","nome":"Dr. João Lima","status":"PENDENTE","ativo":true}] | 400 entrada inválida; 401 token ausente/inválido em rota privada; 403 perfil/escopo; 404 recurso ausente; 409 conflito; 413 multipart acima do limite; 429 login/recuperação com Retry-After; chat: 502/503, upstream Mila pode retornar 422. | Sim | Sim | Sim (callsite) |
 | GET | `/v1/admin/profissionais/{id}/carteirinha` | Admin | Sem corpo; consulte query/rota; Visualizar a carteirinha enviada pelo profissional, inclusive quando estiver pendente | "Imagem PNG em bytes (resposta binária, não é JSON)" | 400 entrada inválida; 401 token ausente/inválido em rota privada; 403 perfil/escopo; 404 recurso ausente; 409 conflito; 413 multipart acima do limite; 429 login/recuperação com Retry-After; chat: 502/503, upstream Mila pode retornar 422. | Sim | Sim | Não |
 | GET | `/v1/admin/profissionais/{id}/foto` | Admin | Sem corpo; consulte query/rota; Visualizar foto de perfil para análise administrativa, inclusive antes da aprovação do profissional | "Imagem PNG em bytes (resposta binária, não é JSON)" | 400 entrada inválida; 401 token ausente/inválido em rota privada; 403 perfil/escopo; 404 recurso ausente; 409 conflito; 413 multipart acima do limite; 429 login/recuperação com Retry-After; chat: 502/503, upstream Mila pode retornar 422. | Sim | Sim | Não |
+| GET | `/v1/admin/profissionais/{id}/banner` | Admin | Sem corpo; consulte query/rota; Visualizar banner do profissional para análise administrativa, inclusive antes da aprovação | "Imagem PNG em bytes (resposta binária, não é JSON)" | 400 entrada inválida; 401 token ausente/inválido em rota privada; 403 perfil/escopo; 404 recurso ausente; 409 conflito; 413 multipart acima do limite; 429 login/recuperação com Retry-After; chat: 502/503, upstream Mila pode retornar 422. | Sim | Sim | Não |
 | GET | `/v1/admin/profissionais/pendentes` | Admin | Sem corpo; consulte query/rota; Listar profissionais aguardando aprovação; paginação opcional com page (inicia em 0) e size (1–100). Headers X-Total-Count, X-Page, X-Page-Size e X-Total-Pages estão expostos via CORS. | [{"id":"<uuid>","nome":"Dr. João Lima","status":"PENDENTE","ativo":true}] | 400 entrada inválida; 401 token ausente/inválido em rota privada; 403 perfil/escopo; 404 recurso ausente; 409 conflito; 413 multipart acima do limite; 429 login/recuperação com Retry-After; chat: 502/503, upstream Mila pode retornar 422. | Sim | Sim | Sim (callsite) |
 | GET | `/v1/admin/clientes` | Admin | Sem corpo; consulte query/rota; Listar clientes; filtros opcionais status, empresaId e ativo. Paginação opcional com page (inicia em 0) e size (1–100); sem paginação retorna a lista completa. Headers X-Total-Count, X-Page, X-Page-Size e X-Total-Pages são expostos via CORS. | [{"id":"<uuid>","nome":"Maria Silva","empresaId":"<uuid>","status":"APROVADO","ativo":true,"dataCadastro":"2026-11-15T10:30:00"}] | 400 entrada inválida; 401 token ausente/inválido em rota privada; 403 perfil/escopo; 404 recurso ausente; 409 conflito; 413 multipart acima do limite; 429 login/recuperação com Retry-After; chat: 502/503, upstream Mila pode retornar 422. | Sim | Sim | Sim (callsite) |
 | GET | `/v1/admin/empresas` | Admin | Sem corpo; consulte query/rota; Listar empresas; filtro opcional ativo e paginação opcional com page (inicia em 0) e size (1–100). Headers X-Total-Count, X-Page, X-Page-Size e X-Total-Pages estão expostos via CORS. | [{"id":"<uuid>","razaoSocial":"Acme Ltda","plano":"Plano Start","ativo":true}] | 400 entrada inválida; 401 token ausente/inválido em rota privada; 403 perfil/escopo; 404 recurso ausente; 409 conflito; 413 multipart acima do limite; 429 login/recuperação com Retry-After; chat: 502/503, upstream Mila pode retornar 422. | Sim | Sim | Sim (callsite) |
@@ -77,6 +82,9 @@ Fotos de Cliente, Empresa e Admin ficam localmente em filesDir, por id de usuár
 | GET | `/v1/empresas/me` | Empresa | Sem corpo; consulte query/rota; Obter perfil completo da empresa autenticada | {"id":"<uuid>","nomeFantasia":"Acme","email":"acme@empresa.com","telefone":"11999990000","responsavel":"Ana Souza","cidade":"São Paulo"} | 400 entrada inválida; 401 token ausente/inválido em rota privada; 403 perfil/escopo; 404 recurso ausente; 409 conflito; 413 multipart acima do limite; 429 login/recuperação com Retry-After; chat: 502/503, upstream Mila pode retornar 422. | Sim | Sim | Interface Retrofit; callsite não localizado |
 | GET | `/v1/empresas/{id}` | Empresa/Admin | Sem corpo; consulte query/rota; Consultar empresa por ID; a API valida a titularidade | {"id":"<uuid>","nomeFantasia":"Acme","email":"acme@empresa.com","telefone":"11999990000"} | 400 entrada inválida; 401 token ausente/inválido em rota privada; 403 perfil/escopo; 404 recurso ausente; 409 conflito; 413 multipart acima do limite; 429 login/recuperação com Retry-After; chat: 502/503, upstream Mila pode retornar 422. | Sim | Sim | Não |
 | PATCH | `/v1/empresas/me` | Empresa | {"nomeFantasia":"Acme Saúde","responsavel":"Ana Souza","telefone":"11999990000","cidade":"São Paulo"}; Atualizar contato/endereço da empresa autenticada | {"id":"<uuid>","nomeFantasia":"Acme Saúde","telefone":"11999990000"} | 400 entrada inválida; 401 token ausente/inválido em rota privada; 403 perfil/escopo; 404 recurso ausente; 409 conflito; 413 multipart acima do limite; 429 login/recuperação com Retry-After; chat: 502/503, upstream Mila pode retornar 422. | Sim | Sim | Não |
+| PATCH | `/v1/empresas/me/imagens` | Empresa | {"foto":"(arquivo opcional)","fotoBanner":"(arquivo opcional)"}; Enviar foto e/ou banner da empresa autenticada; multipart PNG ou JPEG até 5 MB cada | {"id":"<uuid>","nomeFantasia":"Acme"} | 400 entrada inválida; 401 token ausente/inválido em rota privada; 403 perfil/escopo; 404 recurso ausente; 409 conflito; 413 multipart acima do limite; 429 login/recuperação com Retry-After; chat: 502/503, upstream Mila pode retornar 422. | Sim | Sim | Não |
+| GET | `/v1/empresas/{id}/foto` | Empresa/Admin | Sem corpo; consulte query/rota; Baixar a foto da própria empresa (somente titular ou admin) | "Imagem PNG em bytes (resposta binária, não é JSON)" | 400 entrada inválida; 401 token ausente/inválido em rota privada; 403 perfil/escopo; 404 recurso ausente; 409 conflito; 413 multipart acima do limite; 429 login/recuperação com Retry-After; chat: 502/503, upstream Mila pode retornar 422. | Sim | Sim | Não |
+| GET | `/v1/empresas/{id}/banner` | Empresa/Admin | Sem corpo; consulte query/rota; Baixar o banner da própria empresa (somente titular ou admin) | "Imagem PNG em bytes (resposta binária, não é JSON)" | 400 entrada inválida; 401 token ausente/inválido em rota privada; 403 perfil/escopo; 404 recurso ausente; 409 conflito; 413 multipart acima do limite; 429 login/recuperação com Retry-After; chat: 502/503, upstream Mila pode retornar 422. | Sim | Sim | Não |
 | PATCH | `/v1/empresas/{id}` | Empresa/Admin | {"telefone":"11999990000","responsavel":"Ana Souza"}; Atualizar empresa por ID; a API valida a titularidade | {"id":"<uuid>","telefone":"11999990000"} | 400 entrada inválida; 401 token ausente/inválido em rota privada; 403 perfil/escopo; 404 recurso ausente; 409 conflito; 413 multipart acima do limite; 429 login/recuperação com Retry-After; chat: 502/503, upstream Mila pode retornar 422. | Sim | Sim | Não |
 | POST | `/v1/empresas/{id}/matriculas` | Empresa/Admin | Sem corpo; consulte query/rota; Gerar matrículas (?quantidade=5); resposta 201 Created | [{"id":"<uuid>","codigo":"A1B2C3","utilizada":false,"beneficiarioId":null,"beneficiarioNome":null}] | 400 entrada inválida; 401 token ausente/inválido em rota privada; 403 perfil/escopo; 404 recurso ausente; 409 conflito; 413 multipart acima do limite; 429 login/recuperação com Retry-After; chat: 502/503, upstream Mila pode retornar 422. | Sim | Sim | Interface Retrofit; callsite não localizado |
 | POST | `/v1/empresas/me/matriculas` | Empresa | Sem corpo; consulte query/rota; Gerar matrículas da empresa autenticada (?quantidade=5); resposta 201 Created | [{"id":"<uuid>","codigo":"A1B2C3","utilizada":false,"beneficiarioId":null,"beneficiarioNome":null}] | 400 entrada inválida; 401 token ausente/inválido em rota privada; 403 perfil/escopo; 404 recurso ausente; 409 conflito; 413 multipart acima do limite; 429 login/recuperação com Retry-After; chat: 502/503, upstream Mila pode retornar 422. | Sim | Sim | Sim (callsite) |
@@ -112,6 +120,8 @@ Campos obrigatórios, enums e limites estão resumidos no guia e nos DTOs do bac
   `curl -i -X GET 'http://localhost:8080/v1/admin/profissionais/<id>/carteirinha' -H 'Authorization: Bearer TOKEN_JWT'`
 - **GET /v1/admin/profissionais/{id}/foto**
   `curl -i -X GET 'http://localhost:8080/v1/admin/profissionais/<id>/foto' -H 'Authorization: Bearer TOKEN_JWT'`
+- **GET /v1/admin/profissionais/{id}/banner**
+  `curl -i -X GET 'http://localhost:8080/v1/admin/profissionais/<id>/banner' -H 'Authorization: Bearer TOKEN_JWT'`
 - **GET /v1/admin/profissionais/pendentes**
   `curl -i -X GET 'http://localhost:8080/v1/admin/profissionais/pendentes' -H 'Authorization: Bearer TOKEN_JWT'`
 - **GET /v1/admin/clientes**
@@ -198,6 +208,12 @@ Campos obrigatórios, enums e limites estão resumidos no guia e nos DTOs do bac
   `curl -i -X GET 'http://localhost:8080/v1/empresas/<id>' -H 'Authorization: Bearer TOKEN_JWT'`
 - **PATCH /v1/empresas/me**
   `curl -i -X PATCH 'http://localhost:8080/v1/empresas/me' -H 'Authorization: Bearer TOKEN_JWT' -H 'Content-Type: application/json' --data '{"nomeFantasia":"Acme Saúde","responsavel":"Ana Souza","telefone":"11999990000","cidade":"São Paulo"}'`
+- **PATCH /v1/empresas/me/imagens**
+  `curl -i -X PATCH 'http://localhost:8080/v1/empresas/me/imagens' -H 'Authorization: Bearer TOKEN_JWT' -F 'foto=@arquivo-de-teste' -F 'fotoBanner=@arquivo-de-teste'`
+- **GET /v1/empresas/{id}/foto**
+  `curl -i -X GET 'http://localhost:8080/v1/empresas/<id>/foto' -H 'Authorization: Bearer TOKEN_JWT'`
+- **GET /v1/empresas/{id}/banner**
+  `curl -i -X GET 'http://localhost:8080/v1/empresas/<id>/banner' -H 'Authorization: Bearer TOKEN_JWT'`
 - **PATCH /v1/empresas/{id}**
   `curl -i -X PATCH 'http://localhost:8080/v1/empresas/<id>' -H 'Authorization: Bearer TOKEN_JWT' -H 'Content-Type: application/json' --data '{"telefone":"11999990000","responsavel":"Ana Souza"}'`
 - **POST /v1/empresas/{id}/matriculas**
@@ -255,6 +271,8 @@ Campos obrigatórios, enums e limites estão resumidos no guia e nos DTOs do bac
   `curl -i -X GET 'http://localhost:8080/v1/admin/profissionais/<id>/carteirinha' -H 'Authorization: Bearer TOKEN_JWT'`
 - **GET /v1/admin/profissionais/{id}/foto**
   `curl -i -X GET 'http://localhost:8080/v1/admin/profissionais/<id>/foto' -H 'Authorization: Bearer TOKEN_JWT'`
+- **GET /v1/admin/profissionais/{id}/banner**
+  `curl -i -X GET 'http://localhost:8080/v1/admin/profissionais/<id>/banner' -H 'Authorization: Bearer TOKEN_JWT'`
 - **GET /v1/admin/profissionais/pendentes**
   `curl -i -X GET 'http://localhost:8080/v1/admin/profissionais/pendentes' -H 'Authorization: Bearer TOKEN_JWT'`
 - **GET /v1/admin/clientes**
@@ -341,6 +359,12 @@ Campos obrigatórios, enums e limites estão resumidos no guia e nos DTOs do bac
   `curl -i -X GET 'http://localhost:8080/v1/empresas/<id>' -H 'Authorization: Bearer TOKEN_JWT'`
 - **PATCH /v1/empresas/me**
   `curl -i -X PATCH 'http://localhost:8080/v1/empresas/me' -H 'Authorization: Bearer TOKEN_JWT' -H 'Content-Type: application/json' --data '{"nomeFantasia":"Acme Saúde","responsavel":"Ana Souza","telefone":"11999990000","cidade":"São Paulo"}'`
+- **PATCH /v1/empresas/me/imagens**
+  `curl -i -X PATCH 'http://localhost:8080/v1/empresas/me/imagens' -H 'Authorization: Bearer TOKEN_JWT' -F 'foto=@arquivo-de-teste' -F 'fotoBanner=@arquivo-de-teste'`
+- **GET /v1/empresas/{id}/foto**
+  `curl -i -X GET 'http://localhost:8080/v1/empresas/<id>/foto' -H 'Authorization: Bearer TOKEN_JWT'`
+- **GET /v1/empresas/{id}/banner**
+  `curl -i -X GET 'http://localhost:8080/v1/empresas/<id>/banner' -H 'Authorization: Bearer TOKEN_JWT'`
 - **PATCH /v1/empresas/{id}**
   `curl -i -X PATCH 'http://localhost:8080/v1/empresas/<id>' -H 'Authorization: Bearer TOKEN_JWT' -H 'Content-Type: application/json' --data '{"telefone":"11999990000","responsavel":"Ana Souza"}'`
 - **POST /v1/empresas/{id}/matriculas**

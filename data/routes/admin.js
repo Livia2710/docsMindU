@@ -39,6 +39,10 @@ const imagemUrl = URL.createObjectURL(await resposta.blob());`,
       android: `@GET("v1/admin/profissionais/{id}/foto")
 Call<ResponseBody> fotoProfissional(@Path("id") String id);
 // O interceptor do Retrofit deve enviar Authorization: Bearer <token>.` },
+    { m: "get", path: "/v1/admin/profissionais/{id}/banner", auth: "Admin", desc: "Visualizar banner do profissional para análise administrativa, inclusive antes da aprovação",
+      reqBody: null, resBody: "Imagem PNG em bytes (resposta binária, não é JSON)",
+      react: `const resposta = await fetch(BASE_URL + "/v1/admin/profissionais/" + id + "/banner", { headers: { Authorization: "Bearer " + token } });\nif (!resposta.ok) throw new Error("Não foi possível carregar o banner");\nconst imagemUrl = URL.createObjectURL(await resposta.blob());`,
+      android: `@GET("v1/admin/profissionais/{id}/banner") Call<ResponseBody> bannerProfissional(@Path("id") String id);` },
     { m: "get", path: "/v1/admin/profissionais/pendentes", auth: "Admin", desc: "Listar profissionais aguardando aprovação; paginação opcional com page (inicia em 0) e size (1–100). Headers X-Total-Count, X-Page, X-Page-Size e X-Total-Pages estão expostos via CORS.",
       reqBody: null,
       resBody: [{ id: "<uuid>", nome: "Dr. João Lima", status: "PENDENTE", ativo: true }],
